@@ -1,0 +1,103 @@
+.ls-game{--ls-blue:#2864ed;--ls-ink:#19355e;container-type:inline-size;max-width:1100px;margin:0 auto;color:var(--ls-ink);text-align:center;line-height:1.45}
+.ls-game *{box-sizing:border-box}
+.ls-top,.ls-reader,.ls-btn,.ls-prompt,.ls-actions,.ls-feedback,.ls-tray,.ls-slot,.ls-wave,.ls-counter{display:flex;align-items:center;justify-content:center}
+.ls-top{gap:18px;padding:0 0 16px}
+.ls-top b,.ls-top strong{font-size:clamp(1rem,1.95cqw,1.25rem)}
+.ls-top b{flex:none;color:#215ddc;background:#dbeaff;border-radius:30px;padding:9px 18px}
+.ls-tally{height:11px;overflow:hidden;border-radius:20px;background:#d2e3fa;flex:1}
+.ls-tally i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#40ccca,#3d83ff);transition:width .55s ease}
+.ls-reader{position:relative;z-index:1;gap:14px;padding:14px 20px;border-radius:24px 24px 0 0;background:white;box-shadow:0 5px 20px #1260ae0d}
+.ls-prompt{gap:12px;flex:1;min-height:44px;font-weight:800;font-size:clamp(1.12rem,2.4cqw,1.5rem);overflow-wrap:anywhere}
+.ls-prompt [lang=en]{color:#1d55ba}
+.ls-wave{gap:4px;height:32px;flex:none}
+.ls-wave i{width:5px;height:27px;border-radius:8px;transform:scaleY(.2);background:#4a86fa}
+.ls-speaking .ls-wave i{animation:ls-pulse .9s ease-in-out calc(-.14s * var(--i)) infinite alternate}
+@keyframes ls-pulse{0%,100%{transform:scaleY(.2)}55%{transform:scaleY(1.04)}}
+.ls-btn{position:relative;gap:8px;border-radius:14px;background:#edf4ff;color:#285395;padding:10px 19px;min-height:46px;touch-action:manipulation;font-weight:750;font-size:1.04rem;line-height:1.3}
+.ls-glyph{width:22px;height:22px;flex:none}
+.ls-listen,.ls-strong{color:#fff;background:var(--ls-blue);box-shadow:0 4px 0 #164ec4,0 5px 14px #235fe430}
+.ls-btn:disabled:not(.ls-balloon):not(.ls-menu){opacity:.6;box-shadow:none}
+.ls-scene,.ls-shop{position:relative;border-radius:0 0 26px 26px;overflow:hidden;isolation:isolate;box-shadow:0 8px 20px #30558111}
+.ls-scene{background:linear-gradient(180deg,#66c9ff,#a4ebff 53%,#edfcff 91%);padding:clamp(18px,4.4cqw,48px) 3% clamp(23px,4.2cqw,55px)}
+.ls-sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.ls-clouds{animation:ls-cloud 22s ease-in-out infinite alternate}
+@keyframes ls-cloud{to{transform:translateX(13%)}}
+.ls-port{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.2%;align-items:center}
+.ls-game button.ls-balloon{background:transparent;padding:0;position:relative;isolation:isolate;display:block;max-width:224px;width:100%;margin:auto;color:var(--ls-ink)}
+.ls-drift{display:block;position:relative;animation:ls-float 3.8s calc(-.95s * var(--i)) ease-in-out infinite;filter:drop-shadow(0 8px 6px #1d6b8a26)}
+.ls-airship{width:100%;display:block}
+.ls-translation{position:absolute;display:flex;align-items:center;justify-content:center;left:4%;top:48%;width:92%;transform:translateY(-50%);min-height:24%;padding:7px 8px;overflow-wrap:anywhere;word-break:break-word;font-size:clamp(1.12rem,2.7cqw,1.85rem);font-weight:850;line-height:1.26;background:#fffdf3;border:3px solid white;border-radius:17px;box-shadow:0 4px 0 #80532d42,0 6px 15px #57533a22}
+.ls-translation.ls-long{font-size:clamp(.89rem,1.55cqw,1.08rem);padding:4px}
+.ls-btn kbd{font:bold .9rem/1.4 inherit;font-family:inherit;font-size:.89rem;color:#395777;display:grid;place-items:center;background:white;border-radius:9px;min-width:26px;height:26px;box-shadow:0 2px 0 #33476925;position:absolute;top:4px;left:4px}
+.ls-port kbd{top:10%;left:0}
+.ls-speaking .ls-port,.ls-speaking .ls-menu-grid{filter:saturate(.78)}
+@keyframes ls-float{0%,100%{transform:translateY(-3%) rotate(-2deg)}50%{transform:translateY(3%) rotate(2deg)}}
+.ls-balloon.ls-good .ls-translation,.ls-slot.ls-good{background:#dcfff1;border-color:#16c282;color:#046949}
+.ls-balloon.ls-bad .ls-translation,.ls-slot.ls-bad{background:#ffebe5;border-color:#ff786c;color:#b63b4f}
+.ls-win .ls-good .ls-drift{animation:ls-liftoff 1.78s ease-in both}
+@keyframes ls-liftoff{0%{transform:scale(1)}18%{transform:translateY(5%) scale(1.09)}58%{transform:translateY(-12%) rotate(-6deg)}100%{transform:translateY(-138%) rotate(6deg) scale(.85)}}
+.ls-balloon.ls-bad .ls-drift,.ls-fail .ls-tray{animation:ls-wiggle .44s ease-in-out}
+@keyframes ls-wiggle{20%,65%{transform:translateX(-6px)}44%,80%{transform:translateX(6px)}}
+.ls-shop{background:#fff7e7}
+.ls-counter{position:relative;gap:clamp(15px,6cqw,65px);height:clamp(136px,17.7cqw,195px);background:radial-gradient(ellipse at 52% 87%,#fff9dd,transparent 72%),repeating-linear-gradient(90deg,#ffe6bd 0 35px,#fff0cf 35px 70px);padding-top:24px;isolation:isolate}
+.ls-counter:before{content:"";position:absolute;inset:0 0 auto;height:24px;background:repeating-linear-gradient(90deg,#fb6151 0 40px,#fff9e6 40px 80px);box-shadow:0 4px 0 #b1694533;z-index:-1}
+.ls-counter:after{content:"";position:absolute;background:linear-gradient(#e39752,#f6bb76 65%,#b66a3d 68%,#d3854a);inset:auto 0 0;height:29%;z-index:-2}
+.ls-stick{position:absolute;inset:15px 0 auto;height:19px;background:radial-gradient(ellipse at center top,#fb6151 68%,transparent 71%) 0 0/80px 100%,radial-gradient(ellipse at center top,#fff9e6 68%,transparent 71%) 40px 0/80px 100%;z-index:-1}
+.ls-bear{height:100%;width:24%;overflow:visible;transform-origin:center 88%;animation:ls-nod 3.4s ease-in-out infinite}
+.ls-bear .ls-eyes,.ls-mouth{transform-box:fill-box;transform-origin:center;animation:ls-blink 4s infinite}
+.ls-mouth{animation:none}.ls-speaking .ls-mouth{animation:ls-talk .32s infinite alternate}
+@keyframes ls-nod{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3%)}}
+@keyframes ls-blink{0%,41%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.06)}}
+@keyframes ls-talk{to{transform:scaleY(.2)}}
+.ls-hangers{position:absolute;top:0;right:5%;width:12%;display:flex;justify-content:space-around;z-index:-2}
+.ls-hangers i{width:3px;height:62px;background:#aa723b;position:relative}
+.ls-hangers i:nth-child(2){height:92px}
+.ls-hangers i:after{content:"";position:absolute;width:29px;height:24px;background:#fcac3f;border-radius:25px 25px 5px 5px;left:-13px;bottom:-7px;box-shadow:0 6px 0 #fff8b6,0 10px 20px #ffd15c}
+.ls-tray{gap:10px;background:#af653b;border:6px solid #ffcf7e;border-radius:23px;padding:10px;box-shadow:0 5px 0 #93482e,0 10px 10px #81422e30,inset 0 3px 6px #78352050;transform-origin:50% 70%;margin-top:15px}
+.ls-slot{width:clamp(62px,8cqw,90px);aspect-ratio:1;border:2px dashed #f7c89c;color:#ffce98;background:#86412366;border-radius:16px;font-weight:800;font-size:1.35rem}
+.ls-slot.ls-loaded{border-style:solid;background:#fff7de;overflow:hidden}
+.ls-slot .ls-food{width:90%;height:auto}
+.ls-slot.ls-loaded:last-of-type .ls-food,.ls-slot.ls-loaded:has(+ .ls-slot:not(.ls-loaded)) .ls-food{animation:ls-pop .36s ease-out}
+@keyframes ls-pop{0%{transform:translateY(-20%) scale(.5) rotate(-15deg)}65%{transform:translateY(2%) scale(1.08)}}
+.ls-win .ls-tray{animation:ls-deliver 1.4s ease both}
+.ls-win .ls-bear{animation:ls-happy .55s ease-out 3}
+@keyframes ls-deliver{0%,100%{transform:none}35%,66%{transform:translateX(-8%) rotate(-4deg) scale(1.055)}}
+@keyframes ls-happy{50%{transform:translateY(-8%) rotate(-7deg)}}
+.ls-menu-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.5cqw,16px);padding:20px clamp(12px,3cqw,34px) 8px}
+.ls-game button.ls-menu{flex-direction:column;gap:4px;padding:10px 4px 8px;border:2px solid #ffdfac;background:white;box-shadow:0 4px 0 #f5d7a6;color:#774027;border-radius:18px;line-height:1.3;font-size:clamp(1rem,1.85cqw,1.25rem)}
+.ls-menu .ls-food{width:min(79%,100px);height:auto}
+.ls-menu kbd{background:#ffedcf;color:#a45d29;box-shadow:none;left:5px;top:5px}
+.ls-menu.ls-used{opacity:.48}
+.ls-actions{padding:15px 0 21px;gap:14px}
+.ls-actions .ls-btn{min-width:125px}
+.ls-actions .ls-btn:not(.ls-strong){background:#ffe7bd;color:#87532d}
+.ls-actions .ls-strong{background:#f56144;box-shadow:0 4px 0 #d34c2f}
+.ls-feedback{gap:22px;flex-wrap:wrap;min-height:65px;padding:14px 0 5px;font-size:1.12rem;overflow-wrap:anywhere}
+.ls-feedback:empty{display:none}.ls-feedback strong{color:#04715e;margin-right:6px}.ls-fail .ls-feedback strong{color:#c5422c}
+.ls-feedback .ls-btn{flex:none}
+@media(hover:hover){
+.ls-btn:not(:disabled):hover{filter:brightness(1.035);transform:translateY(-3px)}
+.ls-balloon:not(:disabled):hover .ls-drift{animation-play-state:paused;filter:drop-shadow(0 9px 6px #296d9760)}
+.ls-balloon:not(:disabled):hover .ls-translation{background:#fff8cb;box-shadow:0 0 0 3px #fff9,0 5px 14px #17334e2b}
+.ls-menu:not(:disabled):hover .ls-food{animation:ls-pop .4s ease-out}
+}
+@container(max-width:720px){
+.ls-top{gap:10px;padding-bottom:12px;justify-content:space-between}.ls-top b{padding:7px 12px}.ls-top strong{font-size:.96rem}.ls-tally{display:none}
+.ls-reader{gap:10px;padding:12px}.ls-prompt{font-size:1.09rem}.ls-wave{display:none}
+.ls-btn{font-size:.97rem;gap:5px;padding:10px 14px}.ls-glyph{width:19px;height:19px}
+.ls-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));padding:14px;gap:13px}
+.ls-game button.ls-menu{flex-direction:row;padding:8px 5px;gap:4px}.ls-menu .ls-food{width:49%;max-width:69px}.ls-btn kbd,.ls-hangers{display:none}
+.ls-counter{gap:5%}.ls-tray{padding:7px;gap:6px;border-width:4px;border-radius:18px}.ls-slot{border-radius:12px}
+.ls-port{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8%}.ls-game button.ls-balloon{max-width:149px}.ls-scene{padding:14px 6% 20px}.ls-translation{font-size:1.19rem}
+.ls-sky{width:170%;left:-35%}
+.ls-feedback{gap:10px;padding-top:12px;font-size:1rem}
+}
+@container(max-width:490px){
+.ls-top{gap:6px}.ls-top b,.ls-top strong{font-size:.88rem}.ls-top b{padding:7px 10px}
+.ls-reader{flex-wrap:wrap;gap:7px 14px;padding:8px 8px 13px}.ls-prompt{order:-1;flex-basis:100%;min-height:35px;font-size:1.06rem}.ls-btn{min-height:41px}.ls-wave{display:flex;height:25px;gap:3px}.ls-wave i{width:4px}
+.ls-menu-grid{padding:13px 10px 8px;gap:11px 9px}.ls-game button.ls-menu{flex-direction:column;padding:4px;gap:1px;font-size:.97rem;border-radius:13px}
+.ls-menu .ls-food{width:72%;max-height:64px}.ls-slot{width:14cqw}.ls-counter{height:117px}.ls-bear{width:27%}.ls-tray{margin-top:13px;padding:6px}.ls-actions{padding:11px 0 17px;gap:12px}.ls-actions .ls-btn{min-width:109px}
+.ls-port{gap:9px 5%}.ls-game button.ls-balloon{max-width:139px}.ls-translation{font-size:1.09rem;min-height:27%;padding:6px 4px;border-radius:14px}
+.ls-feedback{font-size:.95rem;gap:8px}
+}
+@media(prefers-reduced-motion:reduce){.ls-game *{animation:none!important;transition:none!important}}

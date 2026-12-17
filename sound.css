@@ -1,0 +1,76 @@
+/* Listening, classroom mixer and score feedback */
+.cover{position:relative}
+.fresh-game,.streak-pop,#voiceCue:not([hidden]),.mix-line,.tone-link,.mix-audition,.mix-range{display:flex;align-items:center}
+.fresh-game{position:absolute;z-index:1;left:11px;top:11px;gap:4px;padding:5px 10px 5px 8px;border-radius:20px;background:#14478dda;color:white;font-size:12px;line-height:1.35;font-weight:750;border:1px solid #ffffff78;box-shadow:0 2px 6px #173a7422;backdrop-filter:blur(8px)}
+.fresh-game svg{color:#ffdc67}
+.fresh-game,.streak-pop{white-space:nowrap;pointer-events:none}
+#voiceCue{position:fixed;top:87px;left:50%;transform:translateX(-50%);z-index:10;gap:9px;padding:6px 6px 6px 14px;border:1px solid #ffffff60;border-radius:29px;box-shadow:0 6px 25px #183e802a;background:#133e84ef;color:white;font-weight:bold;font-size:14px;white-space:nowrap}
+#voiceCue button{color:#14478d;background:#fff;height:31px;padding:0 14px;border-radius:22px;font-size:13px;font-weight:700}
+#voiceCue i,#voiceCue i:before,#voiceCue i:after{width:3px;height:14px;border-radius:4px;background:#8df9ef;animation:isleWave .58s ease-in-out infinite alternate}
+#voiceCue i{position:relative;margin:0 8px}
+#voiceCue i:before,#voiceCue i:after{content:'';position:absolute;top:0;left:-5px;animation-delay:-.36s}
+#voiceCue i:after{left:5px;animation-delay:-.19s}
+#mast.talking [data-do=sound]{background:#e2f5ff;color:#1171df;animation:islePulse 1.1s ease-in-out infinite}
+.streak-pop{position:absolute;z-index:20;gap:5px;padding:6px 12px;border-radius:24px;color:#7a400c;background:linear-gradient(#fff7ac,#ffd047);box-shadow:inset 0 2px #fff9,0 4px 0 #f99b27,0 8px 20px #de802833;font-weight:900;font-size:18px;line-height:1.5}
+.streak-pop span{font-size:13px;padding-left:7px;border-left:1px solid #f1ae35}
+.streak-pop svg{fill:#fff6b4;color:#eb8b18}
+.mixer{display:grid;gap:13px;text-align:left}
+.mix-group{border-radius:19px;border:1px solid #e0eafb;background:linear-gradient(140deg,#f6faff,#fff);padding:15px 19px}
+.mix-line{gap:10px;font-size:16px}
+.mix-line>svg{color:#377cff}
+.mix-line strong{margin-right:auto;white-space:nowrap}
+.mix-toggle{flex:none;padding:3px;border-radius:22px;width:47px;height:27px;background:#afc0d5;transition:background .22s}
+.mix-toggle i{display:block;width:21px;height:21px;border-radius:50%;box-shadow:0 1px 5px #0e2e5a40;background:white;transition:transform .28s cubic-bezier(.15,1.3,.35,1)}
+.mix-toggle[aria-checked=true]{background:#2975ff}
+.mix-toggle[aria-checked=true] i{transform:translateX(20px)}
+.auto-choice{display:flex;align-items:center;width:100%;min-height:46px;gap:9px;border-radius:14px;background:#fff4df;color:#814810;padding:8px 12px;margin-top:15px;font-size:.95rem}
+.auto-choice[aria-checked=true]{background:#edf4ff;color:#2354b3}
+.auto-choice .auto-state{margin-left:auto;font-size:.84rem;font-weight:650}
+.auto-choice .auto-state:before{content:"已关闭"}
+.auto-choice[aria-checked=true] .auto-state:before{content:"已开启"}
+.auto-choice[aria-checked=true] .mix-toggle{background:#2975ff}
+.auto-choice[aria-checked=true] .mix-toggle i{transform:translateX(20px)}
+.setup .auto-choice+.primary.big{margin-top:12px}
+.setup-deck,.setup-pair{display:grid;align-items:end;gap:10px;grid-template-columns:minmax(0,1fr) auto}
+.setup-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.setup .field{min-width:0;margin-top:14px}
+.setup .field select{margin-top:6px;padding-block:10px}
+.setup .segments{margin-top:6px}
+.setup>.hint{margin-top:12px}
+@media(max-height:760px),(max-width:540px){
+ .setup .box-head{margin-bottom:12px}
+ .setup .field{font-size:.92rem;margin-top:11px}
+ .setup .field select{padding:9px 28px 9px 10px;min-height:44px}
+ .setup .field .select svg{right:8px;bottom:12px;width:17px}
+ .setup-deck .soft{min-height:44px;padding-inline:11px;font-size:.88rem}
+ .setup .preview{padding:10px}
+ .setup .preview img{max-height:88px}
+ .setup .auto-choice{margin-top:12px}
+}
+#autoReadOff:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;background:#ffefd0;color:#743f0e;padding:5px;border-radius:14px;margin:6px auto;max-width:490px;font-size:.92rem;font-weight:650}
+#autoReadOff button{color:#1847a1;background:white;min-height:38px;padding:6px 11px;border-radius:11px;font-weight:750}
+@media(max-width:360px){.auto-choice{font-size:.86rem;gap:5px;padding-inline:8px}#autoReadOff:not([hidden]){font-size:.82rem}.auto-choice .auto-state{font-size:.75rem}}
+.mix-audition{gap:12px;margin-top:8px;flex-wrap:wrap}
+.mix-audition span,.mix-group p{font-size:13px;line-height:1.65;color:#647b9b}
+.mix-group p{margin:5px 0 0}
+.mix-range{gap:13px;margin:12px 0 0}
+.mix-range input{flex:1;min-width:0;height:22px;accent-color:#2873ff;cursor:pointer}
+.mix-range output{color:#3861a4;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+.tone-link{gap:5px;min-height:32px;color:#2769d9;font-size:14px;font-weight:700;white-space:nowrap}
+.tone-link:hover{text-decoration:underline}
+.mixer .primary.big{margin-top:3px}
+.mixer .segments{margin-top:13px}
+.mixer .segments button{min-height:40px}
+.stg-root .stg-btn.stg-listen{display:flex;margin:0 auto 13px;align-items:center;justify-content:center;gap:6px;width:fit-content;padding:6px 13px;background:#edf5ff;border:1px solid #cfe4ff;color:#2960c2;border-radius:24px;min-height:34px;font-size:14px;box-shadow:none}
+.stg-root .stg-listen:before{content:'';display:block;width:15px;height:13px;background:currentColor;clip-path:polygon(0 39%,15% 39%,15% 69%,0 69%,0 39%,27% 39%,27% 16%,42% 16%,42% 86%,27% 86%,27% 39%,56% 39%,56% 0,71% 0,71% 100%,56% 100%,56% 39%,85% 39%,85% 25%,100% 25%,100% 75%,85% 75%,85% 39%)}
+@keyframes isleWave{from{transform:scaleY(.28)}to{transform:scaleY(1.14)}}
+@keyframes islePulse{50%{box-shadow:0 0 0 6px #44adff25}}
+@keyframes isleLand{from{transform:translateY(12px);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:no-preference){#arena>.ia-game,#arena>.stg-root,#arena>.ig-game{animation:isleLand .28s ease-out}}
+@media(max-width:640px){
+ .fresh-game{top:7px;left:7px;font-size:10px;padding:4px 7px;gap:2px}.fresh-game svg{width:12px;height:12px}
+ #voiceCue{top:68px;font-size:13px}
+ .mix-group{padding:12px}.mix-line{font-size:15px;gap:7px}.mix-audition{gap:5px 12px}.mixer{gap:10px}.mix-audition span,.mix-group p{font-size:12px}.mix-line>svg{width:18px}
+}
+@media(prefers-reduced-motion:reduce){#voiceCue i,#voiceCue i:before,#voiceCue i:after,#mast.talking [data-do=sound]{animation:none}.mix-toggle i{transition:none}}
+

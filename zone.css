@@ -1,0 +1,23 @@
+.zone{min-height:calc(100dvh - 66px);padding:clamp(14px,2.5vw,36px);color:#f2f6ff;background:linear-gradient(140deg,#060f24af,#0b1530d9),var(--island-scenery,linear-gradient(130deg,#154154,#202a55)) center/cover}
+.zone-head{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1450px;margin:0 auto 15px}
+.zone-head strong{font-size:clamp(1.2rem,3vw,2.2rem);display:block}.zone-head span{color:#c6d6f5;font-size:.94rem}
+.zone-score{display:flex;gap:8px}.zone-score b{background:#153b68;border:1px solid #78c2ff63;padding:8px 12px;border-radius:12px;white-space:nowrap}.zone-score b:last-child{background:#592c48;border-color:#ff8a9e71}
+.zone-layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:1.22fr 1fr;gap:clamp(14px,3vw,42px);align-items:center}
+.zone-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px;border:1px solid #8bb3f55d;border-radius:20px;background:#0b153b77}
+.zone button{min-height:44px;padding:9px;color:#eef5ff;background:#253d69;border:1px solid #adc3ff60;border-radius:10px;font-weight:750;line-height:1.13;touch-action:manipulation}
+.zone button:hover:enabled,.zone button[aria-pressed=true]{background:#375fa0;border-color:#88dcff}
+.zone .zone-sector{min-width:0;aspect-ratio:1.2;padding:4px;font-size:clamp(.72rem,2vw,1.3rem);background:#2a346bd9}
+.zone .z0{background:#225dbd;color:white}.zone .z1{background:#a33b65;color:white}
+.zone .zone-sector:disabled{opacity:.76;cursor:default}
+.zone .zone-sector.zt{opacity:1;outline:3px solid #b2faff;box-shadow:0 0 16px #91f6ff75}
+.zone-side{min-width:0;background:#111a35e8;border:1px solid #b4c8ff40;border-radius:20px;padding:clamp(12px,2.3vw,28px)}
+.zone-side h2{font-size:clamp(1.1rem,2.5vw,1.75rem);margin:0 0 10px}
+.zone-side p{color:#d0dbf6;line-height:1.45;margin:10px 0}
+.zone-hand,.zone-words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.zone-hand button{display:grid;gap:6px;text-align:left;padding:14px}
+.zone-hand small{color:#d1defa;font-weight:500}
+.zone-words button{position:relative;touch-action:none;overflow-wrap:anywhere;min-height:50px}
+.zone-words button:active{z-index:10;cursor:grabbing}
+.zone button.zone-win{background:#126346;border-color:#63efbc}.zone button.zone-miss{background:#762e50;border-color:#ff839a}
+@media(max-width:720px){.zone-layout{grid-template-columns:1fr}.zone-map{padding:8px;gap:5px}.zone .zone-sector{aspect-ratio:auto;min-height:44px}.zone-score b{font-size:.78rem;padding:7px}.zone-side{border-radius:15px}}
+

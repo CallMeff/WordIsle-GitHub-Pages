@@ -1,0 +1,21 @@
+.play-page.forge{width:100%;max-width:none;padding:0}
+.play-page.forge #arena{min-height:calc(100dvh - 66px)}
+body:has(.forge) #mast{background:#11172a;color:#f1f4ff;box-shadow:none}
+body:has(.forge) .game-top{min-height:66px;width:min(96%,1600px)}
+body:has(.forge) .game-top .circle,body:has(.forge) .exit{background:#242d49;color:#dce7ff}
+body:has(.forge) .game-id small{color:#bbc7e1}
+body:has(.forge){background:#0b1224}
+.iq-card{display:grid;gap:8px;max-width:100%;text-align:left;border:1px solid #b0c6ff40;background:#142443ef;color:#f6f9ff;padding:14px 18px;border-radius:16px}
+.iq-label{color:#b6c8f6;display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:.88rem;font-weight:750}
+.iq-hear{display:grid;place-items:center;min-width:42px;height:42px;border-radius:11px;background:#2c436c;color:#f5f8ff}
+.iq-hear:hover{background:#3f6096}
+.iq-prompt{font-size:clamp(1.15rem,2.75vw,2rem);font-weight:740;line-height:1.27;overflow-wrap:anywhere}
+.iq-gap{color:#97f4ec;display:inline-block;min-width:1.7em;text-align:center;border-bottom:2px solid #8eebee}
+@media(max-width:700px){
+ .hero{min-height:238px;aspect-ratio:auto}.hero-copy{width:73%;padding:22px 0 22px 5%}.hero .sky{object-position:63% center}.hero:before{background:linear-gradient(90deg,#eff1ff 2%,#eff1ffee 32%,#eef0ff00 86%)}
+ .hero h1{font-size:clamp(1.72rem,6vw,2.8rem)}.hero p{font-size:.88rem;margin:10px 0 18px}.hero-actions{flex-wrap:wrap;gap:8px}
+ .hero-actions button{min-height:41px;font-size:.83rem;padding:8px 11px}.hero-actions svg{width:17px}.hero .glass{max-width:100%}
+ .tile-desc{padding:10px}.tile h2{font-size:.96rem}.tile .play-now{width:29px;height:29px;margin-left:0;flex:none}.tile .meta{font-size:.71rem}.lobby-heading{margin-top:17px}
+ .iq-card{padding:10px 12px}.iq-hear{height:38px;min-width:38px}
+}
+
