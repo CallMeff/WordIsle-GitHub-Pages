@@ -74,6 +74,18 @@ const games=[
 ].map(([id,name,cat,info,mode='单人'])=>({id,name,cat,info,mode}));
 const hatch=window.IsleHatch;
 const byId=id=>id==='hatch'?{id,name:'云岛孵化记',cat:3}:games.find(g=>g.id===id);
+const requestedGame=$('meta[name="wordisle-game"]')?.content;
+const sharedGame=byId(requestedGame)?.id;
+function gameLink(id){
+ if(sharedGame===id)return location.href.split(/[?#]/,1)[0];
+ const token=window.IsleSharePaths?.[id];
+ return token&&/^https?:$/.test(window.location?.protocol)?new URL(`play/${token}/`,document.baseURI).href:'';
+}
+function openGamePage(id){
+ const url=gameLink(id);
+ if(url&&!sharedGame){location.assign(url);return}
+ config(id)
+}
 const cover=id=>id==='hatch'?'art/archipelago.webp':id==='tic-tac-toe'?'art/tic-tac-toe-garden.webp':`art/${id}.webp`;
 const defaults={voiceURI:'',balloonPlayers:1,balloonSeconds:0,balloonRounds:3,deck:'animals',rounds:5,sound:true,autoRead:true,music:true,musicLevel:40,effects:75,rate:.94,favs:[],custom:[],records:[],wrong:[]};
 let state={...defaults},memory=false;
@@ -238,10 +250,20 @@ function header(){
  mast.innerHTML=`<div class="wrap top">${cmd('go',`<img src="art/logo.webp" alt=""><b>单词奇遇岛</b>`,'brand','lobby')}<nav aria-label="主导航">${[['lobby','games','游戏大厅'],['library','book','我的词库'],['history','chart','课堂记录']].map(([id,i,t])=>cmd('go',icon(i,22)+t,tab===id?'nav-on':'',id,tab===id?'aria-current="page"':'')).join('')}</nav>${toolsBar()}</div>`
 }
 function show(which='lobby',restore=false){
+ if(sharedGame){showShared();return}
  modal.close();cleanup();tab=which;active=null;document.body.classList.remove('playing');
  header();page.className='wrap';document.title='单词奇遇岛 · '+({lobby:'英语课堂游戏乐园',library:'我的词库',history:'课堂记录'}[which]);
  if(which==='lobby')lobby();else if(which==='library')library();else historyView();
  window.scrollTo(0,restore?lastScroll:0)
+}
+function showShared(){
+ modal.close();cleanup();active=null;document.body.classList.remove('playing');
+ const game=byId(sharedGame);
+ page.className='wrap';
+ document.title=game.name+' · 单词奇遇岛';
+ mast.innerHTML=`<div class="wrap top"><div class="brand"><img src="art/logo.webp" alt=""><b>单词奇遇岛</b></div>${toolsBar()}</div>`;
+ page.innerHTML=`<section class="empty shared-game"><img src="${cover(game.id)}" alt=""><h1>${esc(game.name)}</h1><p>${esc(game.info||'听词、翻牌和寻找彩蛋。')}</p><div class="actions">${cmd('config',icon('play',20)+'选择词库并开局','primary',game.id)}${cmd('copyGame','复制游戏链接','soft',game.id)}</div></section>`;
+ window.scrollTo(0,0)
 }
 function lobby(){
  page.innerHTML=`<section class="hero" aria-label="英语课堂游戏乐园">
@@ -318,11 +340,23 @@ function filterCourse(button,value){
 function textbookWords(id){
  const d=deck(id),selected=new Set(courseWords(d).map(w=>w.en));
  openBox(d.name,`<div class="actions left">${cmd('courseBack','返回本册','light')}
- ${cmd('useCourseWords','使用所选词','primary',id)}${d.grade&&!textbookGame?cmd('course','练课标知识点','soft',id):''}</div>
+ ${cmd('useCourseWords','使用所选词','primary',id)}${d.grade&&!textbookGame&&!sharedGame?cmd('course','练课标知识点','soft',id):''}</div>
  <p class="hint">共 ${d.words.length} 词。可以整组选用，也可以勾选课堂要练的词。每局至少 4 个词。</p><p id="courseError" role="alert"></p>${wordTable(d.words,false,selected)}`,'wide')
 }
 const fixedNames={tense:'时态例句',verbs:'动词变形',reef:'英语会话',cafe:'餐厅点单'};
 const fixed=id=>!!fixedNames[id];
+const specialties={
+ cafe:[['savory','主食与轻餐'],['sweet','水果与甜点']],
+ reef:[['people','个人与家庭'],['school','校园与日常'],['life','出行与生活']],
+ tense:[['一般现在时','一般现在时'],['一般过去时','一般过去时'],['现在进行时','现在进行时'],['一般将来时','一般将来时'],['现在完成时','现在完成时'],['过去进行时','过去进行时']],
+ verbs:[['irregular','不规则动词'],['regular','规则动词']]
+};
+function specialtyField(id){
+ const choice=state.specialty?.[id]??(id==='tense'&&deck().grade?'grade':'');
+ const gradeOptions=id==='tense'?[...new Set(window.IsleGradeQuestions.map(q=>q.grade))].sort((a,b)=>a-b).map(grade=>['grade-'+grade,grade+' 年级课标知识点']):[];
+ const options=[['','全部'+fixedNames[id]],...specialties[id],...gradeOptions,...(id==='tense'&&deck().grade?[['grade',deck().grade+' 年级'+(deck().term||'')+'课标知识点']]:[])];
+ return `<label class="field">专项词库<div class="select"><select id="specialtyDeck" data-game="${id}">${options.map(([key,label])=>`<option value="${esc(key)}" ${key===choice?'selected':''}>${esc(label)}</option>`).join('')}</select>${icon('down')}</div></label>`
+}
 const deckOptions=()=>[...new Set([deck(),...topicDecks()])].map(d=>`<option value="${d.id}" ${d.id===state.deck?'selected':''}>${esc(d.name)} · ${courseWords(d).length} 词</option>`).join('');
 let rounds=state.rounds;
 let rescueWords=[];
@@ -332,18 +366,18 @@ function hatchSetup(rescue=[]){
  `<div class="nest-source"><label class="select"><select aria-label="探险词库" id="gameDeck">${deckOptions()}</select>${icon('down')}</label>${cmd('textbooks','按教材选词','soft','hatch')}</div>`;
  openBox('云岛孵化记',hatch.album(state.nest,state.nestNext)+extra+
  `<div class="segments nest-players">${[1,2].map(n=>cmd('nestSide',icon(n===1?'user':'users',18)+(n===1?'单人探险':'双人接力'),'',n,`aria-pressed="${n===(state.nestPlayers||1)}"`)).join('')}</div>`+
- autoChoice()+cmd('launchNest',icon('play')+'出发找彩蛋','primary big'),'setup nest-setup')
+ autoChoice()+cmd('launchNest',icon('play')+'出发找彩蛋','primary big')+(gameLink('hatch')?cmd('copyGame','复制游戏链接','soft','hatch'):''),'setup nest-setup')
 }
 function config(id){
  if(id==='hatch')return hatchSetup();
  const g=byId(id);rounds=id==='balloon'?state.balloonRounds:state.rounds;
  const label=['duel','board','castle','beat'].includes(id)?'每方回合数':['match','link'].includes(id)?'配对数量':'本局题数';
  openBox(g.name,`<div class="preview"><img src="${cover(id)}" alt=""><p>${g.info}</p></div>
- ${id==='tense'&&deck().grade?`<p class="hint">${deck().grade} 年级${deck().term||''}课标知识点 · ${bookQuestions(deck()).length} 题。</p>`:fixed(id)?`<p class="hint">使用${fixedNames[id]}专项题库</p>`:`<div class="setup-deck"><label class="field">游戏词库<div class="select"><select id="gameDeck">${deckOptions()}</select>${icon('down')}</div></label>${cmd('textbooks',id==='tic-tac-toe'?'选教材和单元':'按教材选词','soft',id)}</div>`}
+ ${fixed(id)?specialtyField(id):`<div class="setup-deck"><label class="field">游戏词库<div class="select"><select id="gameDeck">${deckOptions()}</select>${icon('down')}</div></label>${cmd('textbooks',id==='tic-tac-toe'?'选教材和单元':'按教材选词','soft',id)}</div>`}
  ${id==='balloon'?`<div class="setup-pair"><label class="field">游戏模式<div class="select"><select id="balloonPlayers"><option value="1" ${state.balloonPlayers===1?'selected':''}>单人练习</option><option value="2" ${state.balloonPlayers===2?'selected':''}>双人同屏 PK</option></select>${icon('down')}</div></label>
  <label class="field">每轮倒计时<div class="select"><select id="balloonSeconds">${[0,10,15,20].map(n=>`<option value="${n}" ${state.balloonSeconds===n?'selected':''}>${n?n+' 秒':'关闭'}</option>`).join('')}</select>${icon('down')}</div></label></div>`:''}
  ${id==='tic-tac-toe'?`<label class="field">翻牌玩法<div class="select"><select id="ticMode"><option value="listen">听音选词</option><option value="flip" ${['flip','speak'].includes(state.ticMode)?'selected':''}>看词卡选词</option></select>${icon('down')}</div></label>`:id==='bingo'?'<p class="hint">本局不限题数，连成五子或手动结束后结算。</p>':id==='tense'&&deck().grade?'':`<div class="field">${label}<div class="segments">${(id==='balloon'?[3,5,8]:[5,10,15]).map(n=>cmd('rounds',n,'',n,`aria-pressed="${n===rounds}"`)).join('')}</div></div>`}
- ${autoChoice()}${cmd('start',icon('play')+'开始游戏','primary big',id)}`,'setup')
+ ${autoChoice()}${cmd('start',icon('play')+'开始游戏','primary big',id)}${gameLink(id)?cmd('copyGame','复制游戏链接','soft',id):''}`,'setup')
 }
 const themes=['chase','fruit','dict','wheel','duel','match','verbs','meteor','race','mic','garden','claw'];
 function library(){
@@ -418,8 +452,8 @@ function report(item,live=false){
  ${item.id==='tic-tac-toe'&&!item.total?'':`<div class="stats"><div><b>${item.score}</b><span>总积分</span></div><div><b>${item.correct}/${item.total}</b><span>答对</span></div><div><b>${item.total?Math.round(100*item.correct/item.total)+'%':'—'}</b><span>答对比例</span></div></div>`}</div>
  ${item.missed.length?english[item.id]&&live?`<h3>Review words</h3><p lang="en">${item.missed.map(w=>esc(w.en)).join(' · ')}</p>`:`<h3>再记一遍</h3>${wordTable(item.missed)}`:''}
  ${item.learned?.length?hatch.recap(item.learned,esc,icon):''}
- ${hatch.eligible(item.missed).length?cmd('rescue',icon('star')+'带上错词去孵蛋','soft big',state.records.indexOf(item)):item.friend!=null?cmd('hatch','查看我的伙伴','soft big'):''}
- <div class="actions">${live?cmd('back',tab==='history'?'返回记录':'返回大厅','light')+cmd('restart','再玩一局','primary'):cmd('config','再玩这款','primary',item.id)}</div>`,'report')
+ ${!sharedGame&&hatch.eligible(item.missed).length?cmd('rescue',icon('star')+'带上错词去孵蛋','soft big',state.records.indexOf(item)):item.friend!=null?cmd('hatch','查看我的伙伴','soft big'):''}
+ <div class="actions">${live?cmd('back',sharedGame?'返回游戏设置':tab==='history'?'返回记录':'返回大厅','light')+cmd('restart','再玩一局','primary'):cmd('config','再玩这款','primary',item.id)}</div>`,'report')
 }
 function reviewList(){
  if(!state.wrong.length){modal.close();return}
@@ -465,6 +499,7 @@ function cleanup(){
  voice.stop();music.stop();music.pause(false);mast.classList.remove("talking");document.querySelectorAll(".streak-pop").forEach(el=>el.remove())
 }
 function start(id,review=false){
+ if(sharedGame&&id!==sharedGame)return;
  const g=byId(id);if(!active)lastScroll=scrollY;
  modal.close();cleanup();active=g;voice.prepare();music.start(id);
  const d=deck(),words=review?shuffle(state.wrong):shuffle(courseWords(d));
@@ -563,7 +598,9 @@ function start(id,review=false){
   page.innerHTML='';modal.close();report(item,true);sparkle(true);music.finish()
  }};
  s.finish=ctx.finish;
- ctx.lessons=id==='tense'&&!review&&d.grade?bookQuestions(d):null;
+ ctx.specialty=state.specialty?.[id]??(id==='tense'&&d.grade?'grade':'');
+ const lessonGrade=/^grade-([1-6])$/.exec(ctx.specialty);
+ ctx.lessons=id==='tense'&&!review?(lessonGrade?bookQuestions({grade:+lessonGrade[1]}):d.grade&&ctx.specialty==='grade'?bookQuestions(d):null):null;
  ctx.curriculum=!review&&Boolean(d.grade);
  if(id==='tic-tac-toe')ctx.ticMode=state.ticMode;
  if(id==='hatch'){
@@ -580,7 +617,7 @@ function endDialog(replay){
  if(!session?.total){if(replay)start(active.id,session?.review);else back();return}
  openBox(replay?'重新开始？':'结束当前游戏？',`<p class="hint">${replay?'本局未结算的成绩将被重置。':'可以保存已完成的答题记录，或放弃本局。'}</p><div class="actions">${cmd('close','继续游戏','light')}${replay?cmd('restart','重新开始','primary'):cmd('back','放弃本局','danger')+cmd('settle','现在结算','primary')}</div>`)
 }
-function back(){const to=tab;show(to,true)}
+function back(){const to=tab;show(to,true);if(sharedGame)config(sharedGame)}
 function toggleTools(){
  const t=$('.top-tools');if(t)t.outerHTML=toolsBar()
 }
@@ -613,10 +650,16 @@ document.addEventListener('click',async e=>{
   case 'switch':chooseDeck();break;
   case 'close':closeBox();break;
   case 'random':{
-   const pool=filtered();const g=shuffle(pool.length?pool:games)[0];chime([490,700]);config(g.id);break
+   const pool=filtered();const g=shuffle(pool.length?pool:games)[0];chime([490,700]);openGamePage(g.id);break
   }
-  case 'config':config(v);break;
-  case 'hatch':hatchSetup();break;
+  case 'config':openGamePage(v);break;
+  case 'hatch':openGamePage('hatch');break;
+  case 'copyGame':{
+   const url=gameLink(v);if(!url)break;
+   try{await navigator.clipboard.writeText(url);toast('已复制这款游戏的链接')}
+   catch{window.prompt('复制这款游戏的链接',url)}
+   break;
+  }
   case 'nestWrong':hatchSetup(state.wrong);break;
   case 'rescue':hatchSetup(state.records[+v]?.missed);break;
   case 'nestSide':state.nestPlayers=+v;modal.querySelectorAll('[data-do=nestSide]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.value===+v)));break;
@@ -626,6 +669,7 @@ document.addEventListener('click',async e=>{
   case 'rounds':rounds=+v;modal.querySelectorAll('[data-do=rounds]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.value===rounds)));break;
   case 'start':
    if($('#gameDeck'))state.deck=$('#gameDeck').value;
+   if($('#specialtyDeck'))state.specialty={...state.specialty,[v]:$('#specialtyDeck').value};
    if(v==='balloon'){state.balloonPlayers=Number($('#balloonPlayers').value);state.balloonSeconds=Number($('#balloonSeconds').value);state.balloonRounds=rounds}
    else if(v==='tic-tac-toe')state.ticMode=$('#ticMode').value;
    else state.rounds=rounds;
@@ -667,6 +711,7 @@ document.addEventListener('click',async e=>{
 });
 window.addEventListener('pagehide',()=>{if(session&&!session.done)back()});
 show();
+if(sharedGame)config(sharedGame);
 if(memory)toast('当前浏览器只支持临时保存，请及时导出。')
 })();
 

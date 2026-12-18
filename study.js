@@ -221,7 +221,8 @@ games.quick=ctx=>{
 
 games.tense=ctx=>{
   const {rounds,actions,esc,$,btn,paint,header,choices,reveal,next}=make(ctx,'tense');
-  const deck=ctx.shuffle(ctx.lessons||lessons),types=new Set();
+  const selected=lessons.filter(lesson=>lesson.name===ctx.specialty);
+  const deck=ctx.shuffle(ctx.lessons||(selected.length?selected:lessons)),types=new Set();
   let n=0,phase='play',lesson,opts,answer;
   const play=()=>{
     lesson=deck[n%deck.length];answer=lesson.opts[0];opts=ctx.shuffle(lesson.opts);
@@ -257,7 +258,8 @@ games.tense=ctx=>{
 
 games.verbs=ctx=>{
   const {rounds,actions,esc,$,btn,paint,header,choices,reveal,next}=make(ctx,'verbs');
-  const deck=ctx.shuffle(verbBank);
+  const selected=verbBank.filter(verb=>verb.forms[0].endsWith('ed')===(ctx.specialty==='regular'));
+  const deck=ctx.shuffle(ctx.specialty&&selected.length?selected:verbBank);
   let n=0,phase='play',verb,opts,answer,leg,passed=0;
   const question=()=> 'Choose the '+['past tense','past participle','present participle'][leg]+' of '+verb.en+'.';
   const play=()=>{

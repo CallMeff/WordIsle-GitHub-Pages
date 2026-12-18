@@ -74,6 +74,8 @@
   const faces=repeat(9,i=>`<i style="--i:${i}"></i>`);
   function mount(ctx,cafe){
     const {root,rounds,shuffle,esc}=ctx;
+    const sweet = new Set(['apple','banana','cookie','cake','ice cream','juice']);
+    const menu = ctx.specialty ? recipes.filter(item => sweet.has(item.en) === (ctx.specialty === 'sweet')) : recipes;
     let round=0,alive=true,phase='start',ticket=0,revealed=false,correct=0,selected=[],queue=[],goal=[],options=[],phrase='';
     const q=selector=>root.querySelector(selector);
     const handlers={};
@@ -133,7 +135,7 @@
       selected=[];revealed=false;phase='start';
       if(cafe){
         const count=(round%3===2||round>=Math.ceil(rounds*.55))?3:2;
-        options=shuffle(recipes).slice(0,6);goal=shuffle(options).slice(0,count);
+        options=shuffle(menu).slice(0,6);goal=shuffle(options).slice(0,count);
         const items=goal.map(f=>f.phrase);
         phrase=`I'd like ${items.slice(0,-1).join(', ')} and ${items[items.length-1]}, please.`;
       }else{

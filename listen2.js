@@ -165,7 +165,13 @@
     const {root,rounds,shuffle,esc}=ctx;
     const pick=s=>root.querySelector('.ib-'+s);
     const btn=(op,label,cls='',attrs='')=>`<button type="button" class="ib-btn ${cls}" data-ib="${op}" ${attrs}>${label}</button>`;
-    const pool=duet?ctx.words:talks;
+    const groups={
+      people:new Set(['name','birthday','brothers','family','from','tired','teacher']),
+      school:new Set(['spell','backpack','library','school','music','window','time','pencil','reading','finish','long']),
+      life:new Set(['weather','breakfast','color','cost','weekend','tomorrow','often','soup','picnic','sleep','juice','season','socks','ticket','coat','swim','fruit'])
+    };
+    const group=groups[ctx.specialty];
+    const pool=duet?ctx.words:group?talks.filter(entry=>group.has(entry.word.en)):talks;
     let bag=[],n=0,stopped=false,phase='loading',serial=0,word,question,choices,selected,countdown=0,showText=false;
     const scores=[0,0],hits=[0,0],gains=[0,0];
     const isActive=t=>!stopped && t===serial;

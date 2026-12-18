@@ -1,0 +1,14 @@
+.shared-game {
+  max-width: 620px;
+  margin: clamp(20px, 7vh, 60px) auto;
+}
+.shared-game > img {
+  width: min(100%, 430px);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 23px;
+}
+.shared-game h1 { margin: 17px 0 8px; }
+.shared-game .actions { justify-content: center; flex-wrap: wrap; }
+.shared-game .actions .primary { margin: 0; }
