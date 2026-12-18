@@ -12,7 +12,7 @@
 
   window.Games['tic-tac-toe'] = ctx => {
     const { root, esc, shuffle } = ctx;
-    const directFlip = ctx.ticMode === 'flip';
+    const showWord = ctx.ticMode === 'flip';
     const words = unique(ctx.words);
     const board = Array(9).fill('');
     const revealed = Array(9).fill('');
@@ -37,8 +37,8 @@
     function question() {
       if (result) return `<h2>${result}</h2><p>${winning ? '三格连成一线！' : '九格都已占满。'}</p><button type="button" class="primary" data-tt="finish">查看成绩</button>`;
       if (feedback) return `<h2>${feedback.ok ? '占格成功！' : '这一格仍然空着'}</h2><strong class="tt-word" lang="en">${esc(word.en)}</strong>`;
-      if (active < 0) return `<h2>翻开一张卡牌</h2><p>${directFlip ? '翻开就占一格。' : '答对占一格。'}横、竖或斜着连成三格就赢。</p>`;
-      return `<h2>选出你听到的单词</h2><div class="tt-options">${options.map((choice, i) =>
+      if (active < 0) return '<h2>翻开一张卡牌</h2><p>选对才占格。横、竖或斜着连成三格就赢。</p>';
+      return `<h2>${showWord ? '选出与卡牌相同的单词' : '选出你听到的单词'}</h2><div class="tt-options">${options.map((choice, i) =>
         `<button type="button" data-tt="answer" data-index="${i}" lang="en">${esc(choice.en)}</button>`).join('')}</div>`;
     }
 
@@ -50,8 +50,9 @@
         <div class="tt-layout">
           <div class="tt-board" aria-label="九宫格棋盘">${board.map((mark, i) => {
             const flipped = i === active;
-            return `<button type="button" class="tt-card${flipped ? ' tt-flipped' : ''}${winning?.includes(i) ? ' tt-winner' : ''}" aria-label="第 ${i + 1} 格${mark ? '，玩家 ' + mark : flipped ? '，已翻开' : '，可翻开'}${revealed[i] ? '，' + esc(revealed[i]) : ''}" data-tt="flip" data-index="${i}" data-mark="${mark}" ${mark || active >= 0 || result ? 'disabled' : ''}>
-              <span aria-hidden="true"${mark || flipped ? '' : ' class="tt-leaf"'}>${mark || (flipped ? '♪' : '')}</span>${revealed[i] ? `<strong class="tt-card-word" lang="en">${esc(revealed[i])}</strong>` : ''}</button>`;
+            const cardWord = showWord && flipped ? word.en : revealed[i];
+            return `<button type="button" class="tt-card${flipped ? ' tt-flipped' : ''}${winning?.includes(i) ? ' tt-winner' : ''}" aria-label="第 ${i + 1} 格${mark ? '，玩家 ' + mark : flipped ? '，已翻开' : '，可翻开'}${cardWord ? '，' + esc(cardWord) : ''}" data-tt="flip" data-index="${i}" data-mark="${mark}" ${mark || active >= 0 || result ? 'disabled' : ''}>
+              ${mark || !cardWord ? `<span aria-hidden="true"${mark || flipped ? '' : ' class="tt-leaf"'}>${mark || (flipped ? '♪' : '')}</span>` : ''}${cardWord ? `<strong class="tt-card-word" lang="en">${esc(cardWord)}</strong>` : ''}</button>`;
           }).join('')}${winningLine()}</div>
           <div class="tt-question" data-feedback="${feedback ? (feedback.ok ? 'correct' : 'retry') : ''}" role="region" aria-label="卡牌挑战"><div class="tt-prompt" aria-live="polite">${question()}</div></div>
         </div></section>`;
@@ -59,14 +60,17 @@
 
     function score(ok) {
       feedback = { ok };
-      if (!directFlip) ctx.answer(ok, word);
-      if (ok) board[active] = sides[turn];
+      ctx.answer(ok, word);
+      if (ok) {
+        board[active] = sides[turn];
+        if (showWord) revealed[active] = word.en;
+      }
       winning = lines.find(line => line.every(i => board[i] === sides[turn]));
       if (winning) result = `玩家 ${sides[turn]} 获胜`;
       else if (board.every(Boolean)) result = '平局';
       render();
       if (result) root.querySelector('[data-tt=finish]').focus({ preventScroll: true });
-      const model = directFlip || !ok ? ctx.prompt(word.en, false) : Promise.resolve();
+      const model = !ok ? ctx.prompt(word.en, false) : Promise.resolve();
       if (result) return;
       model.finally(() => ctx.later(() => {
         active = -1;
@@ -74,7 +78,7 @@
         turn = 1 - turn;
         render();
         root.querySelector('[data-tt=flip]:enabled')?.focus({ preventScroll: true });
-      }, directFlip ? 400 : 1200));
+      }, 1200));
     }
 
     root.addEventListener('click', event => {
@@ -86,11 +90,6 @@
           if (active >= 0 || result || board[index]) return;
           active = index;
           word = nextWord();
-          if (directFlip) {
-            revealed[index] = word.en;
-            score(true);
-            return;
-          }
           const others = shuffle(words.filter(choice => choice !== word));
           if (others.length < 2) {
             const fallback = unique([...words, ...window.DECKS[0].words]).filter(choice => !words.some(w => key(w) === key(choice)));
@@ -102,7 +101,7 @@
           root.querySelector('.tt-options button')?.focus({ preventScroll: true });
           break;
         case 'answer':
-          if (active >= 0 && !feedback && !directFlip) score(options[index] === word);
+          if (active >= 0 && !feedback) score(options[index] === word);
           break;
         case 'finish':
           if (result) ctx.finish(result);

@@ -59,7 +59,7 @@ const games=[
  ['dict','听音写单词',2,'听英语发音，用键盘或屏幕字母拼写。设备没有英语语音时，可以查看提示。'],
  ['quick','闪电快答',3,'在倒计时结束前选出正确词义。可选择不限时模式，连答连对有奖励。'],
  ['bingo','单词五子棋',4,'先选落子位置，补齐英文单词缺少的字母，先连成五子获胜。','双人'],
- ['tic-tac-toe','Tic Tac Toe',4,'双人轮流翻牌。听音选词，或直接翻开英文词卡。先连成三格获胜。','双人'],
+ ['tic-tac-toe','Tic Tac Toe',4,'双人轮流翻牌，听音或看卡选词。选对才落子，先连成三格获胜。','双人'],
  ['fruit','缤纷果园',3,'听小伙伴的英文订单，按顺序拖动或点摘水果，装满果篮。'],
  ['meteor','流星捕手',3,'听音后划过字母星星，连出单词航线。也能点选或敲键盘拼写。'],
  ['castle','空岛夺旗赛',4,'拼对单词可占领地图。用护盾守住领地，或抢先连成四格。','双队'],
@@ -342,7 +342,7 @@ function config(id){
  ${id==='tense'&&deck().grade?`<p class="hint">${deck().grade} 年级${deck().term||''}课标知识点 · ${bookQuestions(deck()).length} 题。</p>`:fixed(id)?`<p class="hint">使用${fixedNames[id]}专项题库</p>`:`<div class="setup-deck"><label class="field">游戏词库<div class="select"><select id="gameDeck">${deckOptions()}</select>${icon('down')}</div></label>${cmd('textbooks',id==='tic-tac-toe'?'选教材和单元':'按教材选词','soft',id)}</div>`}
  ${id==='balloon'?`<div class="setup-pair"><label class="field">游戏模式<div class="select"><select id="balloonPlayers"><option value="1" ${state.balloonPlayers===1?'selected':''}>单人练习</option><option value="2" ${state.balloonPlayers===2?'selected':''}>双人同屏 PK</option></select>${icon('down')}</div></label>
  <label class="field">每轮倒计时<div class="select"><select id="balloonSeconds">${[0,10,15,20].map(n=>`<option value="${n}" ${state.balloonSeconds===n?'selected':''}>${n?n+' 秒':'关闭'}</option>`).join('')}</select>${icon('down')}</div></label></div>`:''}
- ${id==='tic-tac-toe'?`<label class="field">翻牌玩法<div class="select"><select id="ticMode"><option value="listen">听音选词</option><option value="flip" ${['flip','speak'].includes(state.ticMode)?'selected':''}>直接翻词卡</option></select>${icon('down')}</div></label>`:id==='bingo'?'<p class="hint">本局不限题数，连成五子或手动结束后结算。</p>':id==='tense'&&deck().grade?'':`<div class="field">${label}<div class="segments">${(id==='balloon'?[3,5,8]:[5,10,15]).map(n=>cmd('rounds',n,'',n,`aria-pressed="${n===rounds}"`)).join('')}</div></div>`}
+ ${id==='tic-tac-toe'?`<label class="field">翻牌玩法<div class="select"><select id="ticMode"><option value="listen">听音选词</option><option value="flip" ${['flip','speak'].includes(state.ticMode)?'selected':''}>看词卡选词</option></select>${icon('down')}</div></label>`:id==='bingo'?'<p class="hint">本局不限题数，连成五子或手动结束后结算。</p>':id==='tense'&&deck().grade?'':`<div class="field">${label}<div class="segments">${(id==='balloon'?[3,5,8]:[5,10,15]).map(n=>cmd('rounds',n,'',n,`aria-pressed="${n===rounds}"`)).join('')}</div></div>`}
  ${autoChoice()}${cmd('start',icon('play')+'开始游戏','primary big',id)}`,'setup')
 }
 const themes=['chase','fruit','dict','wheel','duel','match','verbs','meteor','race','mic','garden','claw'];
