@@ -44,15 +44,16 @@
 
     function render() {
       root.innerHTML = `<section class="tt-stage" data-side="${sides[turn]}">
+        <div class="tt-scenery" aria-hidden="true"></div>
         <div class="tt-teams" aria-label="对战双方">${sides.map((side, i) =>
           `<div class="tt-team" data-side="${side}" ${i === turn && !result ? 'data-turn' : ''}><b aria-hidden="true">${side}</b><span>玩家 ${side}<small>${i === turn && !result ? '当前回合' : (board.filter(mark => mark === side).length + ' 格')}</small></span></div>`).join('')}</div>
         <div class="tt-layout">
           <div class="tt-board" aria-label="九宫格棋盘">${board.map((mark, i) => {
             const flipped = i === active;
             return `<button type="button" class="tt-card${flipped ? ' tt-flipped' : ''}${winning?.includes(i) ? ' tt-winner' : ''}" aria-label="第 ${i + 1} 格${mark ? '，玩家 ' + mark : flipped ? '，已翻开' : '，可翻开'}${revealed[i] ? '，' + esc(revealed[i]) : ''}" data-tt="flip" data-index="${i}" data-mark="${mark}" ${mark || active >= 0 || result ? 'disabled' : ''}>
-              <span aria-hidden="true">${mark || (flipped ? '♪' : '✦')}</span>${revealed[i] ? `<strong class="tt-card-word" lang="en">${esc(revealed[i])}</strong>` : ''}</button>`;
+              <span aria-hidden="true"${mark || flipped ? '' : ' class="tt-leaf"'}>${mark || (flipped ? '♪' : '')}</span>${revealed[i] ? `<strong class="tt-card-word" lang="en">${esc(revealed[i])}</strong>` : ''}</button>`;
           }).join('')}${winningLine()}</div>
-          <div class="tt-question" role="region" aria-label="卡牌挑战"><div class="tt-prompt" aria-live="polite">${question()}</div></div>
+          <div class="tt-question" data-feedback="${feedback ? (feedback.ok ? 'correct' : 'retry') : ''}" role="region" aria-label="卡牌挑战"><div class="tt-prompt" aria-live="polite">${question()}</div></div>
         </div></section>`;
     }
 

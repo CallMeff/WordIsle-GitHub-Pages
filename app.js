@@ -74,7 +74,7 @@ const games=[
 ].map(([id,name,cat,info,mode='单人'])=>({id,name,cat,info,mode}));
 const hatch=window.IsleHatch;
 const byId=id=>id==='hatch'?{id,name:'云岛孵化记',cat:3}:games.find(g=>g.id===id);
-const cover=id=>id==='hatch'?'art/archipelago.webp':`art/${id}.webp`;
+const cover=id=>id==='hatch'?'art/archipelago.webp':id==='tic-tac-toe'?'art/tic-tac-toe-garden.webp':`art/${id}.webp`;
 const defaults={voiceURI:'',balloonPlayers:1,balloonSeconds:0,balloonRounds:3,deck:'animals',rounds:5,sound:true,autoRead:true,music:true,musicLevel:40,effects:75,rate:.94,favs:[],custom:[],records:[],wrong:[]};
 let state={...defaults},memory=false;
 try{const raw=localStorage.getItem('wordisle.v1');if(raw)Object.assign(state,JSON.parse(raw))}catch{memory=true}
@@ -109,7 +109,7 @@ const read=text=>voice.speak(text,state);
 const featured=['balloon','tic-tac-toe','duel','fruit','meteor','spell','train','board','race'];
 const arenas={race:'circuit',duel:'orbit',board:'archipelago',castle:'citadel',beat:'orbit'};
 const english={balloon:'Balloon Delivery',race:'Coastal Circuit',duel:'Spelling Sprint',board:'Treasure Voyage',castle:'Sky Citadel',beat:'Beat Battle',bingo:'Five in a Row',buzz:'Quiz Buzz'};
-const scenery={balloon:'art/balloon.webp',circuit:'art/race.webp',orbit:'art/duel.webp',archipelago:'art/board.webp',citadel:'art/castle.webp'};
+const scenery={balloon:'art/balloon.webp',circuit:'art/race.webp',orbit:'art/duel.webp',archipelago:'art/board.webp',citadel:'art/castle.webp','tic-tac-toe':cover('tic-tac-toe')};
 function applyMix(){
  music.setEffects(state.sound?state.effects/100:0);
  music.setMusic(state.music?state.musicLevel/100:0)
@@ -263,7 +263,7 @@ function cards(){
  const list=filtered().sort((a,b)=>(featured.includes(a.id)?featured.indexOf(a.id):99)-(featured.includes(b.id)?featured.indexOf(b.id):99));
  $("#gameCount").textContent=list.length+" 款游戏";
  $('.cards').innerHTML=list.map(({name,id,cat,mode},idx)=>`<article class="tile" style="--delay:${Math.min(idx,7)*32}ms">
-  ${cmd('config',`<div class="cover">${featured.includes(id)?`<span class="fresh-game">${icon('games',15)} 白板推荐</span>`:''}<img src="art/${id}.webp" alt="" ${idx>7?'loading="lazy"':''}></div><div class="tile-desc"><div><h2>${name}</h2><div class="meta">${icon(mode==='单人'?'user':'users',16)}${mode}<i></i>${categories[cat][1]}</div></div><span class="play-now">${icon('play',20)}</span></div>`,'launch',id)}
+  ${cmd('config',`<div class="cover">${featured.includes(id)?`<span class="fresh-game">${icon('games',15)} 白板推荐</span>`:''}<img src="${cover(id)}" alt="" ${idx>7?'loading="lazy"':''}></div><div class="tile-desc"><div><h2>${name}</h2><div class="meta">${icon(mode==='单人'?'user':'users',16)}${mode}<i></i>${categories[cat][1]}</div></div><span class="play-now">${icon('play',20)}</span></div>`,'launch',id)}
   ${favButton(id)}</article>`).join('')||empty(cat===6&&!search?'还没有收藏的游戏':'没有找到匹配的游戏',cat===6&&!search?'点击游戏封面的爱心，就能在这里快速找到它。':'换个名称试试，或查看全部游戏。',cmd('reset','查看全部游戏','primary'))
 }
 function favButton(id){const on=state.favs.includes(id),label=(on?'取消收藏':'收藏')+byId(id).name;return cmd('fav',icon('heart',19),'fav',id,`aria-label="${label}" title="${label}" aria-pressed="${on}"`)}
